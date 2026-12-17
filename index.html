@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Oposiciones CV</title>
+  <meta name="description" content="Todas las oposiciones y bolsas de empleo público abiertas en la Comunitat Valenciana: ayuntamientos, diputaciones, Generalitat y universidades.">
+  <meta name="theme-color" content="#0f5c4d">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <h1>Oposiciones <span>CV</span></h1>
+      <p id="estado-datos">Cargando…</p>
+    </div>
+    <button id="btn-instalar" class="chip chip-accion" hidden>Instalar</button>
+  </header>
+
+  <main>
+    <!-- Lista -->
+    <section id="vista-lista" class="vista">
+      <form id="buscador" class="buscador" autocomplete="off">
+        <p class="buscador-intro">Todos los campos son opcionales. Rellena solo los que quieras, o ninguno para verlo todo.</p>
+        <label class="campo campo-ancho">
+          <span>Palabra clave</span>
+          <input id="q" type="search" placeholder="Ej.: derecho, policía, enfermería…" enterkeyhint="search">
+        </label>
+        <div class="rejilla">
+          <label class="campo">
+            <span>Provincia</span>
+            <select id="f-prov">
+              <option value="">Cualquiera</option>
+              <option>Valencia</option>
+              <option>Alicante</option>
+              <option>Castellón</option>
+              <option value="Comunitat Valenciana">Generalitat / autonómico</option>
+            </select>
+          </label>
+          <label class="campo">
+            <span>Municipio u organismo</span>
+            <input id="f-mun" type="search" list="lista-mun" placeholder="Cualquiera">
+            <datalist id="lista-mun"></datalist>
+          </label>
+          <label class="campo">
+            <span>Tipo</span>
+            <select id="f-tipo">
+              <option value="">Cualquiera</option>
+              <option value="Plazas">Plazas (oposición)</option>
+              <option value="Bolsa de trabajo">Bolsa de trabajo</option>
+              <option value="Provisión de puestos">Provisión de puestos</option>
+              <option value="Oferta de empleo (OEP)">Oferta de empleo (OEP)</option>
+              <option value="Trámite">Trámites (listas, tribunales, nombramientos)</option>
+              <option value="Corrección">Correcciones</option>
+              <option value="Otros">Otros</option>
+            </select>
+          </label>
+          <label class="campo">
+            <span>Grupo</span>
+            <select id="f-grupo">
+              <option value="">Cualquiera</option>
+              <option>A1</option><option>A2</option><option>B</option><option>C1</option><option>C2</option><option value="AP">AP / E</option>
+            </select>
+          </label>
+          <label class="campo">
+            <span>Plazo</span>
+            <select id="f-estado">
+              <option value="">Cualquiera</option>
+              <option value="abiertas">Abierto o próximo a abrir</option>
+              <option value="abierta">Solo abierto ahora</option>
+              <option value="pendiente">Pendiente de BOE</option>
+              <option value="cerrada">Cerrado</option>
+            </select>
+          </label>
+          <label class="campo">
+            <span>Sector</span>
+            <select id="f-sector">
+              <option value="">Cualquiera</option>
+              <option>Policía</option><option>Bomberos</option><option>Administrativo</option><option>Auxiliar administrativo</option>
+              <option>Educación</option><option>Sanidad</option><option>Oficios</option><option>Informática</option>
+            </select>
+          </label>
+          <label class="campo">
+            <span>Fuente</span>
+            <select id="f-fuente">
+              <option value="">Cualquiera</option>
+              <option>BOE</option><option>DOGV</option><option>BOP Valencia</option><option>BOP Castellón</option>
+              <option>Web municipal</option>
+            </select>
+          </label>
+        </div>
+        <div class="botones-busqueda">
+          <button type="submit" class="boton boton-buscar">🔍 Buscar</button>
+          <button type="button" id="btn-limpiar" class="boton secundario">Limpiar</button>
+        </div>
+      </form>
+
+      <div class="barra-resultados">
+        <p id="contador" class="contador"></p>
+        <select id="f-orden" aria-label="Orden" class="orden">
+          <option value="relevancia">Abiertas primero</option>
+          <option value="fecha">Más recientes</option>
+          <option value="fin">Cierra antes</option>
+        </select>
+      </div>
+      <ul id="lista" class="lista"></ul>
+    </section>
+
+    <!-- Favoritas -->
+    <section id="vista-favs" class="vista" hidden>
+      <h2>Guardadas</h2>
+      <p class="ayuda">Pulsa ☆ en una convocatoria para guardarla aquí.</p>
+      <ul id="lista-favs" class="lista"></ul>
+    </section>
+
+    <!-- Avisos -->
+    <section id="vista-avisos" class="vista" hidden>
+      <h2>Avisos</h2>
+      <div class="tarjeta">
+        <h3>Mis alertas</h3>
+        <p class="ayuda">Te avisamos de las convocatorias nuevas que encajen. Deja un campo vacío para aceptar cualquier valor.</p>
+        <label>Palabras clave <small>(separadas por comas)</small>
+          <input id="a-palabras" type="text" placeholder="policía, administrativo, enfermería">
+        </label>
+        <label>Provincia
+          <select id="a-prov">
+            <option value="">Cualquiera</option><option>Valencia</option><option>Alicante</option><option>Castellón</option>
+            <option value="Comunitat Valenciana">Generalitat y autonómicos</option>
+          </select>
+        </label>
+        <fieldset class="grupos"><legend>Grupos</legend>
+          <label><input type="checkbox" value="A1">A1</label><label><input type="checkbox" value="A2">A2</label>
+          <label><input type="checkbox" value="B">B</label><label><input type="checkbox" value="C1">C1</label>
+          <label><input type="checkbox" value="C2">C2</label><label><input type="checkbox" value="AP">AP/E</label>
+        </fieldset>
+        <label class="fila"><input id="a-bolsas" type="checkbox" checked> Incluir bolsas de trabajo</label>
+        <button id="btn-guardar-alerta" class="boton">Guardar alerta</button>
+      </div>
+
+      <div class="tarjeta">
+        <h3>Notificaciones en este móvil</h3>
+        <p class="ayuda" id="txt-notif"></p>
+        <button id="btn-notif" class="boton">Activar notificaciones</button>
+        <button id="btn-probar" class="boton secundario" hidden>Probar aviso</button>
+      </div>
+
+      <div class="tarjeta" id="tarjeta-ntfy">
+        <h3>Avisos push al instante (aunque la app esté cerrada)</h3>
+        <p class="ayuda">El servidor envía un aviso push en cuanto detecta una convocatoria nueva. Para recibirlo, instala la app gratuita <b>ntfy</b> (Android o iPhone) y suscríbete al canal que quieras:</p>
+        <div id="ntfy-canales" class="canales"></div>
+        <p class="ayuda">
+          <a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener">ntfy para Android</a> ·
+          <a href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener">ntfy para iPhone</a>
+        </p>
+      </div>
+
+      <div class="tarjeta">
+        <h3>Fuentes</h3>
+        <p class="ayuda">Se revisan cada día:</p>
+        <ul class="ayuda">
+          <li><b>BOE</b>: sección II.B, entidades de la Comunitat Valenciana.</li>
+          <li><b>DOGV</b>: ofertas de empleo, oposiciones y concursos.</li>
+          <li><b>BOP de Valencia y BOP de Castellón</b>: anuncios de empleo (bases, bolsas, listas, OEP).</li>
+          <li><b>Webs municipales</b>: unas 110 páginas de empleo de ayuntamientos; se avisa de los enlaces nuevos.</li>
+        </ul>
+        <p class="ayuda">El BOP de Alicante y los tablones de las sedes electrónicas (Gestiona, Sedipualba) no permiten rastreo automático, así que no se consultan. Sus convocatorias de plazas llegan igualmente por el BOE y el DOGV.</p>
+        <p class="ayuda">Las fechas de fin de plazo se calculan automáticamente (días hábiles, festivos nacionales y autonómicos). <b>Compruébalas siempre en las bases oficiales.</b></p>
+      </div>
+    </section>
+
+    <!-- Detalle -->
+    <section id="vista-detalle" class="vista" hidden></section>
+  </main>
+
+  <nav class="tabs">
+    <button data-vista="lista" class="activa"><span>☰</span>Convocatorias</button>
+    <button data-vista="favs"><span>☆</span>Guardadas</button>
+    <button data-vista="avisos"><span>🔔</span>Avisos</button>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>
